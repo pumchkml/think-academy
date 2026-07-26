@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think Academy - Summer Booster Camp</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background: #f0f6ff;
+            color: #1a2a4a;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .app {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 20, 80, 0.12);
+            padding: 28px 32px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .app::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #a29bfe, #ff6b6b);
+            background-size: 200% 100%;
+            animation: rainbow 6s linear infinite;
+        }
+        @keyframes rainbow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2d3436, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .badge {
+            background: #dfe6e9;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+        .badge span {
+            color: #0984e3;
+        }
+
+        .lesson-selector {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 2px solid #dfe6e9;
+            background: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            color: #1a2a4a;
+            min-width: 180px;
+        }
+        .lesson-selector:focus {
+            outline: none;
+            border-color: #0984e3;
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 0 16px;
+            border-bottom: 2px solid #ecf0f1;
+            flex-wrap: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-btn {
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 2px solid transparent;
+            background: #f1f5f9;
+            color: #2d3436;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .nav-btn:hover {
+            background: #dfe6e9;
+            transform: translateY(-1px);
+        }
+        .nav-btn.active {
+            background: #0984e3;
+            color: white;
+            border-color: #0984e3;
+            box-shadow: 0 4px 14px rgba(9, 132, 227, 0.35);
+        }
+        .nav-btn.done {
+            background: #00b894;
+            color: white;
+            border-color: #00b894;
+        }
+        .nav-btn.done::after {
+            content: ' ✓';
+        }
+        .nav-btn.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .section-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 0 6px;
+            flex-wrap: wrap;
+        }
+        .section-tab {
+            padding: 5px 14px;
+            border-radius: 30px;
+            border: 1.5px solid #dfe6e9;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+            color: #636e72;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .section-tab:hover {
+            background: #f1f5f9;
+        }
+        .section-tab.active {
+            background: #0984e3;
+            color: white;
+            border-color: #0984e3;
+        }
+        .section-tab.done {
+            background: #00b894;
+            color: white;
+            border-color: #00b894;
+        }
+
+        .content {
+            padding: 20px 0 8px;
+        }
+        .lesson-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1a2a4a;
+            margin-bottom: 4px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0984e3;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .count {
+            font-size: 13px;
+            font-weight: 400;
+            color: #636e72;
+        }
+
+        .question-card {
+            background: #fafcff;
+            border-radius: 18px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            border: 2px solid #ecf0f1;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .question-card.correct {
+            border-color: #00b894;
+            background: #f0fff4;
+        }
+        .question-card.wrong {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        .question-card .q-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+        .question-card .q-text {
+            font-size: 17px;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .question-card .input-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .question-card input {
+            padding: 10px 16px;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 120px;
+            font-family: inherit;
+            transition: border 0.2s;
+            background: white;
+        }
+        .question-card input:focus {
+            outline: none;
+            border-color: #0984e3;
+            box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.15);
+        }
+        .question-card input:disabled {
+            background: #f1f5f9;
+            color: #2d3436;
+        }
+        .question-card .status-badge {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .question-card .status-badge.correct {
+            color: #00b894;
+            background: #e0f7f0;
+        }
+        .question-card .status-badge.wrong {
+            color: #e17055;
+            background: #fde8e5;
+        }
+
+        .review-panel {
+            margin-top: 24px;
+            padding: 20px 24px;
+            border-radius: 18px;
+            background: #fff8e1;
+            border: 2px solid #fdcb6e;
+        }
+        .review-panel h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e17055;
+            margin-bottom: 12px;
+        }
+        .review-item {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b6b;
+        }
+        .review-item .q {
+            font-weight: 600;
+        }
+        .review-item .explanation {
+            margin-top: 6px;
+            color: #2d3436;
+            font-size: 15px;
+        }
+        .review-item .explanation strong {
+            color: #e17055;
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 16px 0 8px;
+            align-items: center;
+            border-top: 2px solid #ecf0f1;
+            margin-top: 12px;
+        }
+        .btn-primary {
+            padding: 12px 32px;
+            border-radius: 40px;
+            border: none;
+            background: #0984e3;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            box-shadow: 0 4px 14px rgba(9, 132, 227, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(9, 132, 227, 0.35);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            padding: 12px 28px;
+            border-radius: 40px;
+            border: 2px solid #dfe6e9;
+            background: white;
+            color: #2d3436;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #b2bec3;
+        }
+        .btn-success {
+            background: #00b894;
+            box-shadow: 0 4px 14px rgba(0, 184, 148, 0.3);
+        }
+        .btn-success:hover {
+            background: #00a381;
+        }
+        .btn-warning {
+            background: #fdcb6e;
+            color: #2d3436;
+            box-shadow: 0 4px 14px rgba(253, 203, 110, 0.3);
+        }
+        .btn-warning:hover {
+            background: #f7c04a;
+        }
+
+        .progress-info {
+            font-size: 14px;
+            color: #636e72;
+            font-weight: 500;
+            margin-left: auto;
+        }
+        .progress-info strong {
+            color: #1a2a4a;
+        }
+
+        .stats-panel {
+            margin-top: 24px;
+            padding: 20px 24px;
+            border-radius: 18px;
+            background: #f8faff;
+            border: 2px solid #ecf0f1;
+            display: none;
+        }
+        .stats-panel.open {
+            display: block;
+        }
+        .stats-panel h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .stat-item {
+            background: white;
+            border-radius: 14px;
+            padding: 14px 18px;
+            border: 1.5px solid #ecf0f1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .stat-item .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .stat-item .stat-bar {
+            height: 8px;
+            border-radius: 10px;
+            background: #ecf0f1;
+            margin: 6px 0 4px;
+            overflow: hidden;
+        }
+        .stat-item .stat-bar .fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+        .stat-item .stat-value {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .stat-item .stat-value.good {
+            color: #00b894;
+        }
+        .stat-item .stat-value.ok {
+            color: #fdcb6e;
+        }
+        .stat-item .stat-value.weak {
+            color: #ff6b6b;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -10px;
+            font-size: 28px;
+            animation: confettiFall linear forwards;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        .toggle-stats {
+            background: none;
+            border: none;
+            color: #0984e3;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+        .toggle-stats:hover {
+            background: #ecf0f1;
+        }
+
+        @media (max-width: 640px) {
+            .app {
+                padding: 16px;
+                border-radius: 20px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .logo h1 {
+                font-size: 18px;
+            }
+            .lesson-selector {
+                width: 100%;
+                min-width: unset;
+            }
+            .lesson-title {
+                font-size: 20px;
+            }
+            .question-card {
+                padding: 14px 16px;
+            }
+            .question-card .q-text {
+                font-size: 15px;
+            }
+            .question-card input {
+                width: 90px;
+                font-size: 16px;
+                padding: 8px 12px;
+            }
+            .btn-primary,
+            .btn-secondary {
+                padding: 10px 20px;
+                font-size: 14px;
+                width: 100%;
+                justify-content: center;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .progress-info {
+                margin-left: 0;
+                text-align: center;
+            }
+            .nav-btn {
+                font-size: 12px;
+                padding: 6px 14px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 400px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .section-tabs-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+        .section-tabs-wrap::-webkit-scrollbar {
+            height: 4px;
+        }
+        .section-tabs-wrap::-webkit-scrollbar-thumb {
+            background: #dfe6e9;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0984e3,#74b9ff);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;font-weight:800;">TA</div>
+                <h1>Think Academy</h1>
+            </div>
+            <select class="lesson-selector" id="lessonSelector"></select>
+            <div class="badge">🌟 <span id="totalProgress">0</span>%</div>
+        </div>
+
+        <!-- Lesson Navigation Buttons -->
+        <div class="nav-bar" id="lessonNav"></div>
+
+        <!-- Section Tabs -->
+        <div class="section-tabs-wrap">
+            <div class="section-tabs" id="sectionTabs"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="content" id="contentArea">
+            <div class="lesson-title" id="lessonTitle">Lesson 1</div>
+            <div class="section-title" id="sectionTitle">Section <span class="count" id="sectionCount"></span></div>
+            <div id="questionsContainer"></div>
+            <div id="reviewPanel" class="review-panel" style="display:none;"></div>
+            <div class="controls" id="controls">
+                <button class="btn-primary" id="checkBtn">✅ Check Answers</button>
+                <button class="btn-secondary" id="resetSectionBtn">🔄 Reset Section</button>
+                <button class="btn-secondary" id="statsToggle">📊 Show Strengths</button>
+                <span class="progress-info" id="sectionProgress">0 / 0 correct</span>
+            </div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="stats-panel" id="statsPanel">
+            <h3>📊 Your Strengths &amp; Weaknesses</h3>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div id="statsMessage" style="margin-top:12px;font-size:14px;color:#636e72;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // ============================================================
+            // DATA — All questions from the PDF (full set)
+            // ============================================================
+
+            const LESSONS = [{
+                id: 1,
+                title: 'Addition and Subtraction Strategies',
+                sections: [{
+                    id: '1-1',
+                    title: 'Number Bonds &amp; Rounding',
+                    questions: [
+                        { id: 'q1', type: 'addition', question: '2 + 6 + 8 + 4 + 7 = ?', answer: 27,
+                            explanation: 'Group number bonds: 2+8=10, 6+4=10, 10+10+7=27' },
+                        { id: 'q2', type: 'addition', question: '1 + 5 + 8 + 9 + 5 + 2 = ?', answer: 30,
+                            explanation: 'Group bonds: 1+9=10, 5+5=10, 8+2=10, total 30' },
+                        { id: 'q3', type: 'addition', question: '20 + 3 = ?', answer: 23,
+                            explanation: '20 + 3 = 23' },
+                        { id: 'q4', type: 'addition', question: '30 + 6 = ?', answer: 36,
+                            explanation: '30 + 6 = 36' },
+                        { id: 'q5', type: 'subtraction', question: '10 − 9 = ?', answer: 1,
+                            explanation: '10 − 9 = 1' },
+                        { id: 'q6', type: 'subtraction', question: '30 − 2 = ?', answer: 28,
+                            explanation: '30 − 2 = 28' },
+                        { id: 'q7', type: 'addition', question: '3 + 7 = ?', answer: 10,
+                            explanation: '3 + 7 = 10' },
+                        { id: 'q8', type: 'addition', question: '12 + 8 = ?', answer: 20,
+                            explanation: '12 + 8 = 20' },
+                        { id: 'q9', type: 'addition', question: '17 + 3 = ?', answer: 20,
+                            explanation: '17 + 3 = 20' },
+                        { id: 'q10', type: 'addition', question: '36 + 4 = ?', answer: 40,
+                            explanation: '36 + 4 = 40' },
+                    ]
+                }, {
+                    id: '1-2',
+                    title: 'Easier Ways',
+                    questions: [
+                        { id: 'q11', type: 'addition', question: '18 + 15 + 2 = ?', answer: 35,
+                            explanation: '18+2=20, 20+15=35' },
+                        { id: 'q12', type: 'addition', question: '14 + 35 + 6 = ?', answer: 55,
+                            explanation: '14+6=20, 20+35=55' },
+                        { id: 'q13', type: 'addition', question: '11 + 37 + 13 = ?', answer: 61,
+                            explanation: '37+13=50, 50+11=61' },
+                        { id: 'q14', type: 'mixed', question: '34 − 7 + 16 = ?', answer: 43,
+                            explanation: '34+16=50, 50−7=43' },
+                        { id: 'q15', type: 'addition', question: '11 + 25 + 9 = ?', answer: 45,
+                            explanation: '11+9=20, 20+25=45' },
+                        { id: 'q16', type: 'addition', question: '18 + 24 + 16 = ?', answer: 58,
+                            explanation: '24+16=40, 40+18=58' },
+                        { id: 'q17', type: 'mixed', question: '45 − 9 + 5 = ?', answer: 41,
+                            explanation: '45+5=50, 50−9=41' },
+                        { id: 'q18', type: 'subtraction', question: '15 − 5 = ?', answer: 10,
+                            explanation: '15 − 5 = 10' },
+                        { id: 'q19', type: 'subtraction', question: '24 − 4 = ?', answer: 20,
+                            explanation: '24 − 4 = 20' },
+                        { id: 'q20', type: 'subtraction', question: '48 − 18 = ?', answer: 30,
+                            explanation: '48 − 18 = 30' },
+                        { id: 'q21', type: 'subtraction', question: '56 − 16 = ?', answer: 40,
+                            explanation: '56 − 16 = 40' },
+                    ]
+                }, {
+                    id: '1-3',
+                    title: 'Mixed Practice',
+                    questions: [
+                        { id: 'q22', type: 'mixed', question: '38 + 15 − 8 = ?', answer: 45,
+                            explanation: '38−8=30, 30+15=45' },
+                        { id: 'q23', type: 'mixed', question: '45 + 27 − 17 = ?', answer: 55,
+                            explanation: '27−17=10, 45+10=55' },
+                        { id: 'q24', type: 'mixed', question: '36 + 14 − 6 = ?', answer: 44,
+                            explanation: '36−6=30, 30+14=44' },
+                        { id: 'q25', type: 'mixed', question: '42 − 17 − 12 = ?', answer: 13,
+                            explanation: '42−17=25, 25−12=13' },
+                        { id: 'q26', type: 'mixed', question: '35 + 19 − 5 = ?', answer: 49,
+                            explanation: '35−5=30, 30+19=49' },
+                        { id: 'q27', type: 'mixed', question: '34 + 28 − 14 = ?', answer: 48,
+                            explanation: '28−14=14, 34+14=48' },
+                        { id: 'q28', type: 'mixed', question: '58 + 34 − 8 − 4 + 7 = ?', answer: 87,
+                            explanation: '58−8=50, 34−4=30, 50+30+7=87' },
+                        { id: 'q29', type: 'mixed', question: '43 + 26 + 7 − 6 + 11 + 9 = ?', answer: 90,
+                            explanation: '43+26+7−6+11+9 = 90' },
+                        { id: 'q30', type: 'mixed', question: '6 + 31 + 25 − 5 + 9 = ?', answer: 66,
+                            explanation: '31+25+9=65, 65+6−5=66' },
+                        { id: 'q31', type: 'mixed', question: '46 + 32 − 6 − 2 + 9 = ?', answer: 79,
+                            explanation: '46−6=40, 32−2=30, 40+30+9=79' },
+                    ]
+                }, {
+                    id: '1-4',
+                    title: 'Challenge Practice',
+                    questions: [
+                        { id: 'q32', type: 'addition', question: '19 + 18 + 18 + 5 = ?', answer: 60,
+                            explanation: '19+18+18+5 = 60' },
+                        { id: 'q33', type: 'addition', question: '38 + 29 + 17 + 8 = ?', answer: 92,
+                            explanation: '38+29+17+8 = 92' },
+                        { id: 'q34', type: 'addition', question: '12 + 23 + 8 = ?', answer: 43,
+                            explanation: '12+8=20, 20+23=43' },
+                        { id: 'q35', type: 'addition', question: '26 + 17 + 4 = ?', answer: 47,
+                            explanation: '26+4=30, 30+17=47' },
+                        { id: 'q36', type: 'addition', question: '15 + 34 + 15 = ?', answer: 64,
+                            explanation: '15+15=30, 30+34=64' },
+                        { id: 'q37', type: 'addition', question: '19 + 28 + 12 = ?', answer: 59,
+                            explanation: '28+12=40, 40+19=59' },
+                        { id: 'q38', type: 'addition', question: '21 + 25 + 9 = ?', answer: 55,
+                            explanation: '21+9=30, 30+25=55' },
+                        { id: 'q39', type: 'addition', question: '13 + 31 + 19 = ?', answer: 63,
+                            explanation: '31+19=50, 50+13=63' },
+                        { id: 'q40', type: 'mixed', question: '32 − 8 + 18 = ?', answer: 42,
+                            explanation: '32−8=24, 24+18=42' },
+                        { id: 'q41', type: 'mixed', question: '36 − 5 + 14 = ?', answer: 45,
+                            explanation: '36−5=31, 31+14=45' },
+                        { id: 'q42', type: 'mixed', question: '25 − 2 + 15 = ?', answer: 38,
+                            explanation: '25−2=23, 23+15=38' },
+                        { id: 'q43', type: 'mixed', question: '38 − 14 + 12 = ?', answer: 36,
+                            explanation: '38−14=24, 24+12=36' },
+                        { id: 'q44', type: 'mixed', question: '17 + 36 + 23 = ?', answer: 76,
+                            explanation: '17+23=40, 40+36=76' },
+                        { id: 'q45', type: 'mixed', question: '55 − 17 + 5 = ?', answer: 43,
+                            explanation: '55+5=60, 60−17=43' },
+                        { id: 'q46', type: 'mixed', question: '34 + 46 − 16 = ?', answer: 64,
+                            explanation: '34−16=18, 18+46=64' },
+                        { id: 'q47', type: 'mixed', question: '19 + 52 − 22 = ?', answer: 49,
+                            explanation: '52−22=30, 30+19=49' },
+                        { id: 'q48', type: 'mixed', question: '27 + 58 − 18 = ?', answer: 67,
+                            explanation: '58−18=40, 40+27=67' },
+                        { id: 'q49', type: 'mixed', question: '47 + 24 − 17 = ?', answer: 54,
+                            explanation: '47−17=30, 30+24=54' },
+                        { id: 'q50', type: 'mixed', question: '53 + 18 − 13 = ?', answer: 58,
+                            explanation: '53−13=40, 40+18=58' },
+                        { id: 'q51', type: 'mixed', question: '52 + 19 − 22 = ?', answer: 49,
+                            explanation: '52−22=30, 30+19=49' },
+                        { id: 'q52', type: 'mixed', question: '56 − 9 − 16 = ?', answer: 31,
+                            explanation: '56−16=40, 40−9=31' },
+                        { id: 'q53', type: 'mixed', question: '34 − 8 − 14 = ?', answer: 12,
+                            explanation: '34−14=20, 20−8=12' },
+                        { id: 'q54', type: 'mixed', question: '51 − 5 − 21 = ?', answer: 25,
+                            explanation: '51−21=30, 30−5=25' },
+                        { id: 'q55', type: 'mixed', question: '65 + 19 − 25 = ?', answer: 59,
+                            explanation: '65−25=40, 40+19=59' },
+                        { id: 'q56', type: 'mixed', question: '43 + 38 − 13 = ?', answer: 68,
+                            explanation: '43−13=30, 30+38=68' },
+                        { id: 'q57', type: 'mixed', question: '52 − 7 − 12 = ?', answer: 33,
+                            explanation: '52−12=40, 40−7=33' },
+                        { id: 'q58', type: 'mixed', question: '5 + 42 + 37 − 7 + 8 = ?', answer: 85,
+                            explanation: '42+37+8=87, 87+5−7=85' },
+                        { id: 'q59', type: 'mixed', question: '33 + 28 − 3 + 12 + 5 = ?', answer: 75,
+                            explanation: '33+28+12+5−3 = 75' },
+                        { id: 'q60', type: 'mixed', question: '67 + 25 − 7 − 5 + 8 = ?', answer: 88,
+                            explanation: '67−7=60, 25−5=20, 60+20+8=88' },
+                        { id: 'q61', type: 'mixed', question: '31 + 37 + 9 − 7 + 12 + 8 = ?', answer: 90,
+                            explanation: '31+37+9+12+8−7 = 90' },
+                    ]
+                }]
+            }, {
+                id: 2,
+                title: 'Finding Multiples',
+                sections: [{
+                    id: '2-1',
+                    title: 'Understanding Multiples',
+                    questions: [
+                        { id: 'q62', type: 'multiplication', question: 'Pip bought 6 biscuits. Bud bought 4 times as many. How many biscuits did Bud buy?', answer: 24,
+                            explanation: '6 × 4 = 24 biscuits' },
+                        { id: 'q63', type: 'multiplication', question: 'Jack has 7 football cards. Chloe has 5 times that number. How many cards does Chloe have?', answer: 35,
+                            explanation: '7 × 5 = 35 cards' },
+                        { id: 'q64', type: 'division', question: 'Sophie has 8 coloured pencils. She has 4 times as many as Harry. How many does Harry have?', answer: 2,
+                            explanation: '8 ÷ 4 = 2 pencils' },
+                        { id: 'q65', type: 'division', question: 'Oliver has 14 badges. He has twice as many as Emily. How many badges does Emily have?', answer: 7,
+                            explanation: '14 ÷ 2 = 7 badges' },
+                        { id: 'q66', type: 'division', question: 'George has 15 stamps. He has 3 times as many as Ruby. How many stamps does Ruby have?', answer: 5,
+                            explanation: '15 ÷ 3 = 5 stamps' },
+                    ]
+                }, {
+                    id: '2-2',
+                    title: 'Real-World Multiples',
+                    questions: [
+                        { id: 'q67', type: 'multiplication', question: 'There are 8 roses. Tulips are 3 more than 4 times the roses. How many tulips?', answer: 35,
+                            explanation: '4×8 + 3 = 32 + 3 = 35' },
+                        { id: 'q68', type: 'algebra', question: 'There are 20 lilies. Lilies are 2 more than 3 times daffodils. How many daffodils?', answer: 6,
+                            explanation: '3d + 2 = 20 → 3d = 18 → d = 6' },
+                        { id: 'q69', type: 'multiplication', question: 'Jack has 8 comic books. Emma has 4 times as many. How many does Emma have? (A)12 (B)2 (C)32', answer: 32,
+                            explanation: '8 × 4 = 32 → C' },
+                        { id: 'q70', type: 'multiplication', question: 'A baker makes 7 chocolate muffins and 5 times as many blueberry. How many blueberry?', answer: 35,
+                            explanation: '7 × 5 = 35' },
+                        { id: 'q71', type: 'multiplication', question: 'Ruby collects 9 seashells. Her brother collects 3 times as many. How many does he collect?', answer: 27,
+                            explanation: '9 × 3 = 27' },
+                        { id: 'q72', type: 'division', question: 'Oliver has 24 football cards. He has 4 times as many as Leo. How many does Leo have? (A)6 (B)96 (C)20', answer: 6,
+                            explanation: '24 ÷ 4 = 6 → A' },
+                        { id: 'q73', type: 'division', question: 'A remote-control car costs £30. It is 5 times as expensive as a toy train. How much is the train?', answer: 6,
+                            explanation: '30 ÷ 5 = £6' },
+                        { id: 'q74', type: 'division', question: 'There are 27 pigeons. The number of pigeons is 3 times the number of ducks. How many ducks?', answer: 9,
+                            explanation: '27 ÷ 3 = 9' },
+                    ]
+                }, {
+                    id: '2-3',
+                    title: 'Multi-Step Multiples',
+                    questions: [
+                        { id: 'q75', type: 'division', question: 'There are 32 red pens. Red pens are 4 times blue pens. Green pens are 3 times blue pens. (1) How many blue pens?', answer: 8,
+                            explanation: '32 ÷ 4 = 8 blue pens' },
+                        { id: 'q76', type: 'multiplication', question: 'There are 32 red pens. Red pens are 4 times blue pens. Green pens are 3 times blue pens. (2) How many green pens?', answer: 24,
+                            explanation: '3 × 8 = 24 green pens' },
+                        { id: 'q77', type: 'division', question: 'A greengrocer has 40 apples. Apples are 5 times melons. (1) How many melons?', answer: 8,
+                            explanation: '40 ÷ 5 = 8 melons' },
+                        { id: 'q78', type: 'multiplication', question: 'A greengrocer has 40 apples. Apples are 5 times melons. Oranges are 2 times melons. (2) How many oranges?', answer: 16,
+                            explanation: '2 × 8 = 16 oranges' },
+                        { id: 'q79', type: 'division', question: 'On a farm, 24 sheep. Sheep are 6 times horses. (1) How many horses?', answer: 4,
+                            explanation: '24 ÷ 6 = 4 horses' },
+                        { id: 'q80', type: 'multiplication', question: 'On a farm, 24 sheep. Sheep are 6 times horses. Cows are 5 times horses. (2) How many cows?', answer: 20,
+                            explanation: '5 × 4 = 20 cows' },
+                        { id: 'q81', type: 'division', question: 'Chloe has 30 marshmallows. Marshmallows are 6 times lollipops. Chocolates are 4 times lollipops. How many chocolates?', answer: 20,
+                            explanation: '30 ÷ 6 = 5 lollipops, 4 × 5 = 20 chocolates' },
+                    ]
+                }]
+            }, {
+                id: 3,
+                title: 'Understanding Fractions',
+                sections: [{
+                    id: '3-1',
+                    title: 'Basic Fractions',
+                    questions: [
+                        { id: 'q82', type: 'fraction', question: 'There are 15 strawberries divided into 3 equal groups. Each group has ___ strawberries.', answer: 5,
+                            explanation: '15 ÷ 3 = 5' },
+                        { id: 'q83', type: 'fraction', question: '1/3 of 15 = ___', answer: 5,
+                            explanation: '15 ÷ 3 = 5' },
+                        { id: 'q84', type: 'fraction', question: '1/2 of 8 = ___', answer: 4,
+                            explanation: '8 ÷ 2 = 4' },
+                        { id: 'q85', type: 'fraction', question: '1/4 of 16 = ___', answer: 4,
+                            explanation: '16 ÷ 4 = 4' },
+                        { id: 'q86', type: 'fraction', question: '1/3 of 18 = ___', answer: 6,
+                            explanation: '18 ÷ 3 = 6' },
+                    ]
+                }, {
+                    id: '3-2',
+                    title: 'Fraction Word Problems',
+                    questions: [
+                        { id: 'q87', type: 'fraction', question: 'Lily has 20 sweets. She eats 1/4 of them every day. How many sweets does she eat each day?', answer: 5,
+                            explanation: '20 ÷ 4 = 5' },
+                        { id: 'q88', type: 'fraction', question: 'Sam planted 15 seeds. 1/3 of them died. How many plants grew?', answer: 10,
+                            explanation: '15 ÷ 3 = 5 died, 15 − 5 = 10 grew' },
+                        { id: 'q89', type: 'fraction', question: '1/3 of ___ = 4. What is the missing number?', answer: 12,
+                            explanation: '4 × 3 = 12' },
+                        { id: 'q90', type: 'fraction', question: '1/2 of ___ = 8. What is the missing number?', answer: 16,
+                            explanation: '8 × 2 = 16' },
+                        { id: 'q91', type: 'fraction', question: '1/5 of ___ = 2. What is the missing number?', answer: 10,
+                            explanation: '2 × 5 = 10' },
+                    ]
+                }, {
+                    id: '3-3',
+                    title: 'Fraction Practice',
+                    questions: [
+                        { id: 'q92', type: 'fraction', question: '1/3 of 24 = ___', answer: 8,
+                            explanation: '24 ÷ 3 = 8' },
+                        { id: 'q93', type: 'fraction', question: '1/2 of 20 = ___', answer: 10,
+                            explanation: '20 ÷ 2 = 10' },
+                        { id: 'q94', type: 'fraction', question: '1/5 of 25 = ___', answer: 5,
+                            explanation: '25 ÷ 5 = 5' },
+                        { id: 'q95', type: 'fraction', question: '1/4 of 40 = ___', answer: 10,
+                            explanation: '40 ÷ 4 = 10' },
+                        { id: 'q96', type: 'fraction', question: '1/3 of 27 = ___', answer: 9,
+                            explanation: '27 ÷ 3 = 9' },
+                        { id: 'q97', type: 'fraction', question: '1/4 of 32 = ___', answer: 8,
+                            explanation: '32 ÷ 4 = 8' },
+                        { id: 'q98', type: 'fraction', question: 'A baker made 21 cupcakes. He sold 1/3 before noon. How many did he sell?', answer: 7,
+                            explanation: '21 ÷ 3 = 7' },
+                        { id: 'q99', type: 'fraction', question: 'Emma has 30 stickers. She uses 1/5 of them. How many does she use?', answer: 6,
+                            explanation: '30 ÷ 5 = 6' },
+                        { id: 'q100', type: 'fraction', question: 'Leo has 18 building blocks. He gives 1/2 to his brother. How many does he give?', answer: 9,
+                            explanation: '18 ÷ 2 = 9' },
+                        { id: 'q101', type: 'fraction', question: 'Maya has a 20-page book. She read 1/5 of the pages. How many pages left?', answer: 16,
+                            explanation: '20 ÷ 5 = 4 read, 20 − 4 = 16 left' },
+                        { id: 'q102', type: 'fraction', question: 'A baker baked 32 biscuits. 1/4 were burnt. How many are good to sell?', answer: 24,
+                            explanation: '32 ÷ 4 = 8 burnt, 32 − 8 = 24 good' },
+                    ]
+                }]
+            }, {
+                id: 4,
+                title: 'Time Problems',
+                sections: [{
+                    id: '4-1',
+                    title: 'Reading Time',
+                    questions: [
+                        { id: 'q103', type: 'time', question: 'It is 2:20. What time will it be in 10 minutes?', answer: '2:30',
+                            explanation: '2:20 + 10 min = 2:30' },
+                        { id: 'q104', type: 'time', question: 'It is 2:20. What time will it be in 35 minutes?', answer: '2:55',
+                            explanation: '2:20 + 35 min = 2:55' },
+                        { id: 'q105', type: 'time', question: 'It is 2:20. What time will it be in 4 hours?', answer: '6:20',
+                            explanation: '2:20 + 4h = 6:20' },
+                    ]
+                }, {
+                    id: '4-2',
+                    title: 'Time Calculations',
+                    questions: [
+                        { id: 'q106', type: 'time', question: 'Tom\'s train leaves at 10:10 and takes 25 minutes. What time does he arrive? (A)10:25 (B)11:35 (C)10:35 (D)10:20', answer: '10:35',
+                            explanation: '10:10 + 25 min = 10:35 → C' },
+                        { id: 'q107', type: 'time', question: 'Tom arrives at 10:35 and waits 20 minutes for his grandma. What time does she arrive?', answer: '10:55',
+                            explanation: '10:35 + 20 min = 10:55 → B' },
+                        { id: 'q108', type: 'time', question: 'Noah finished at 4:38. He started 29 minutes before. What time did he start?', answer: '4:09',
+                            explanation: '4:38 − 29 min = 4:09' },
+                        { id: 'q109', type: 'time', question: 'Noah finished at 4:38. He had lunch 2 hours before. What time did he have lunch?', answer: '2:38',
+                            explanation: '4:38 − 2h = 2:38' },
+                        { id: 'q110', type: 'time', question: 'Noah finished reading at 8:57. He started 34 minutes before. What time did he start?', answer: '8:23',
+                            explanation: '8:57 − 34 min = 8:23' },
+                        { id: 'q111', type: 'time', question: 'Noah finished reading at 8:57. He woke up 1 hour before. What time did he wake up?', answer: '7:57',
+                            explanation: '8:57 − 1h = 7:57' },
+                    ]
+                }, {
+                    id: '4-3',
+                    title: 'Duration Problems',
+                    questions: [
+                        { id: 'q112', type: 'time', question: 'Lily played piano from 3:15 to 3:50. How many minutes did she play?', answer: 35,
+                            explanation: '3:50 − 3:15 = 35 minutes' },
+                        { id: 'q113', type: 'time', question: 'Sam built Lego from 10:12 to 10:48. How many minutes did it take?', answer: 36,
+                            explanation: '10:48 − 10:12 = 36 minutes' },
+                        { id: 'q114', type: 'time', question: 'Emma leaves at 4:05 and walks 35 minutes. What time does she arrive? (A)4:35 (B)4:40 (C)5:40 (D)4:50', answer: '4:40',
+                            explanation: '4:05 + 35 min = 4:40 → B' },
+                        { id: 'q115', type: 'time', question: 'Emma arrives at 4:40 and plays on swings for 10 minutes. What time does she finish? (A)4:50 (B)4:40 (C)5:00 (D)4:55', answer: '4:50',
+                            explanation: '4:40 + 10 min = 4:50 → A' },
+                        { id: 'q116', type: 'time', question: 'Sarah puts cake in at 1:35. It bakes for 14 minutes. What time should she take it out?', answer: '1:49',
+                            explanation: '1:35 + 14 min = 1:49' },
+                        { id: 'q117', type: 'time', question: 'School assembly starts at 9:05 and lasts 40 minutes. What time does it end?', answer: '9:45',
+                            explanation: '9:05 + 40 min = 9:45' },
+                        { id: 'q118', type: 'time', question: 'If the assembly was 2 hours long, what time would it end? (starts 9:05)', answer: '11:05',
+                            explanation: '9:05 + 2h = 11:05' },
+                        { id: 'q119', type: 'time', question: 'Train leaves at 8:12 and takes 2 hours. What time does it arrive?', answer: '10:12',
+                            explanation: '8:12 + 2h = 10:12' },
+                        { id: 'q120', type: 'time', question: 'Train arrives at 10:12. Passengers take a 24-minute bus ride. What time do they get to the museum?', answer: '10:36',
+                            explanation: '10:12 + 24 min = 10:36' },
+                        { id: 'q121', type: 'time', question: 'The concert finished at 4:30 and lasted 3 hours. What time did it start?', answer: '1:30',
+                            explanation: '4:30 − 3h = 1:30' },
+                        { id: 'q122', type: 'time', question: 'Football match ended at 10:47. The second half lasted 25 minutes. What time did the second half begin?', answer: '10:22',
+                            explanation: '10:47 − 25 min = 10:22' },
+                        { id: 'q123', type: 'time', question: 'Oliver finished homework at 6:58. It took 45 minutes. What time did he start?', answer: '6:13',
+                            explanation: '6:58 − 45 min = 6:13' },
+                        { id: 'q124', type: 'time', question: 'Oliver had dinner 1 hour before finishing homework at 6:58. What time did he have dinner?', answer: '5:58',
+                            explanation: '6:58 − 1h = 5:58' },
+                    ]
+                }]
+            }, {
+                id: 5,
+                title: 'Advanced Comparison Problems',
+                sections: [{
+                    id: '5-1',
+                    title: 'One-Step Comparisons',
+                    questions: [
+                        { id: 'q125', type: 'comparison', question: 'Sophie has 22 cookies. Oliver has 5 more than Sophie. How many does Oliver have?', answer: 27,
+                            explanation: '22 + 5 = 27' },
+                        { id: 'q126', type: 'comparison', question: 'Mia has 21 toy cars. Harry has 6 fewer than Mia. How many does Harry have?', answer: 15,
+                            explanation: '21 − 6 = 15' },
+                    ]
+                }, {
+                    id: '5-2',
+                    title: 'Two-Step Comparisons',
+                    questions: [
+                        { id: 'q127', type: 'comparison', question: 'Red House has 45 points. Blue has 12 more than Red. Green has 8 more than Blue. How many points does Green have?', answer: 65,
+                            explanation: '45 + 12 = 57, 57 + 8 = 65' },
+                        { id: 'q128', type: 'comparison', question: 'Oliver collects 38 acorns. William collects 14 more than Oliver. Thomas collects 15 fewer than William. How many does Thomas collect?', answer: 37,
+                            explanation: '38 + 14 = 52, 52 − 15 = 37' },
+                        { id: 'q129', type: 'comparison', question: 'Arthur collected 24 seashells. George collected 5 more than Arthur. Charlotte collected 7 more than George. How many did Charlotte collect?', answer: 36,
+                            explanation: '24 + 5 = 29, 29 + 7 = 36' },
+                        { id: 'q130', type: 'comparison', question: 'Oscar has 18 puzzle pieces. He has 6 fewer than Max. Who has more? (A)Oscar (B)Max', answer: 'Max',
+                            explanation: 'Max has 18 + 6 = 24, so Max has more → B' },
+                        { id: 'q131', type: 'comparison', question: 'Isabella has 24 beads. She has 8 more than Sophie. Who has fewer? (A)Isabella (B)Sophie', answer: 'Sophie',
+                            explanation: 'Sophie has 24 − 8 = 16, so Sophie has fewer → B' },
+                    ]
+                }, {
+                    id: '5-3',
+                    title: 'Reverse Comparisons',
+                    questions: [
+                        { id: 'q132', type: 'comparison', question: 'Lucas has 35 Lego pieces. He has 12 more than Ethan. How many does Ethan have?', answer: 23,
+                            explanation: '35 − 12 = 23' },
+                        { id: 'q133', type: 'comparison', question: 'Maya has 28 felt-tip pens. She has 15 fewer than Chloe. How many does Chloe have?', answer: 43,
+                            explanation: '28 + 15 = 43' },
+                        { id: 'q134', type: 'comparison', question: 'Leo has 42 marbles. He has 18 more than Archie. How many does Archie have?', answer: 24,
+                            explanation: '42 − 18 = 24' },
+                        { id: 'q135', type: 'comparison', question: 'Harry has 52 stamps. Harry has 14 more than George. George has 15 more than Charlie. How many does Charlie have?', answer: 23,
+                            explanation: '52 − 14 = 38, 38 − 15 = 23' },
+                        { id: 'q136', type: 'comparison', question: 'Arthur collects 45 conkers. Arthur has 17 more than Leo. Leo has 24 fewer than Toby. How many does Toby have?', answer: 52,
+                            explanation: '45 − 17 = 28, 28 + 24 = 52' },
+                        { id: 'q137', type: 'comparison', question: 'Jack reads 53 pages. Jack reads 15 more than Oliver. Oliver reads 12 more than Noah. How many pages does Noah read?', answer: 26,
+                            explanation: '53 − 15 = 38, 38 − 12 = 26' },
+                        { id: 'q138', type: 'comparison', question: 'Poppy bakes 24 gingerbread men. Daisy bakes 17 more than Poppy, and 14 fewer than Isla. How many does Isla bake?', answer: 55,
+                            explanation: '24 + 17 = 41, 41 + 14 = 55' },
+                    ]
+                }, {
+                    id: '5-4',
+                    title: 'Comparison Practice',
+                    questions: [
+                        { id: 'q139', type: 'comparison', question: 'Toby has 15 biscuits. Leo has 8 more than Toby. Oscar has 6 more than Leo. How many does Oscar have?', answer: 29,
+                            explanation: '15 + 8 = 23, 23 + 6 = 29' },
+                        { id: 'q140', type: 'comparison', question: 'Mia collects 42 leaves. Chloe has 14 fewer than Mia. Sophie has 9 fewer than Chloe. How many does Sophie collect?', answer: 19,
+                            explanation: '42 − 14 = 28, 28 − 9 = 19' },
+                        { id: 'q141', type: 'comparison', question: 'Sam has 25 stickers. Jack has 12 more than Sam. Harry has 15 fewer than Jack. How many does Harry have?', answer: 22,
+                            explanation: '25 + 12 = 37, 37 − 15 = 22' },
+                        { id: 'q142', type: 'comparison', question: 'Ruby saves 35 coins. Isla saves 16 fewer than Ruby. Daisy saves 13 more than Isla. How many does Daisy save?', answer: 32,
+                            explanation: '35 − 16 = 19, 19 + 13 = 32' },
+                        { id: 'q143', type: 'comparison', question: 'William makes 31 paper planes. He makes 12 more than George. How many does George make?', answer: 19,
+                            explanation: '31 − 12 = 19' },
+                        { id: 'q144', type: 'comparison', question: 'Amelia has 18 toy cars. She has 14 fewer than Olivia. How many does Olivia have?', answer: 32,
+                            explanation: '18 + 14 = 32' },
+                        { id: 'q145', type: 'comparison', question: 'Thomas uses 35 blocks. He uses 17 more than Arthur. How many does Arthur use?', answer: 18,
+                            explanation: '35 − 17 = 18' },
+                        { id: 'q146', type: 'comparison', question: 'Charlie picks 50 apples. Charlie picks 15 more than Noah. Noah picks 12 more than Alfie. How many does Alfie pick?', answer: 23,
+                            explanation: '50 − 15 = 35, 35 − 12 = 23' },
+                        { id: 'q147', type: 'comparison', question: 'Emma reads 24 pages. Emma reads 18 fewer than Lily. Lily reads 12 fewer than Freya. How many pages does Freya read?', answer: 54,
+                            explanation: '24 + 18 = 42, 42 + 12 = 54' },
+                        { id: 'q148', type: 'comparison', question: 'Jack does 42 skips. Jack does 16 more than Max. Max does 10 fewer than Lucas. How many skips does Lucas do?', answer: 36,
+                            explanation: '42 − 16 = 26, 26 + 10 = 36' },
+                    ]
+                }]
+            }, {
+                id: 6,
+                title: 'Inverse Problems',
+                sections: [{
+                    id: '6-1',
+                    title: 'Inverse Operations',
+                    questions: [
+                        { id: 'q149', type: 'inverse', question: '___ + 15 = 50. What is the missing number?', answer: 35,
+                            explanation: '50 − 15 = 35' },
+                        { id: 'q150', type: 'inverse', question: '___ − 12 = 8. What is the missing number?', answer: 20,
+                            explanation: '8 + 12 = 20' },
+                        { id: 'q151', type: 'inverse', question: '___ × 7 = 56. What is the missing number?', answer: 8,
+                            explanation: '56 ÷ 7 = 8' },
+                        { id: 'q152', type: 'inverse', question: '___ ÷ 5 = 10. What is the missing number?', answer: 50,
+                            explanation: '10 × 5 = 50' },
+                        { id: 'q153', type: 'inverse', question: 'After eating half of a tin of biscuits, 6 are left. How many were there originally?', answer: 12,
+                            explanation: '6 × 2 = 12' },
+                        { id: 'q154', type: 'inverse', question: 'Charlie ate half of his sweets, then gave half of the remaining to Oliver. He has 5 left. How many sweets originally?', answer: 20,
+                            explanation: '5 × 2 × 2 = 20' },
+                    ]
+                }, {
+                    id: '6-2',
+                    title: 'Number Machines',
+                    questions: [
+                        { id: 'q155', type: 'inverse', question: 'I think of a number, multiply by 4, subtract 7, get 25. What was my number?', answer: 8,
+                            explanation: '(25 + 7) ÷ 4 = 32 ÷ 4 = 8' },
+                        { id: 'q156', type: 'inverse', question: 'I think of a number, subtract 5, multiply by 4, get 36. What was my number?', answer: 14,
+                            explanation: '(36 ÷ 4) + 5 = 9 + 5 = 14' },
+                        { id: 'q157', type: 'inverse', question: 'I think of a number, divide by 3, add 6, get 14. What was my number?', answer: 24,
+                            explanation: '(14 − 6) × 3 = 8 × 3 = 24' },
+                    ]
+                }, {
+                    id: '6-3',
+                    title: 'Multi-Step Inverses',
+                    questions: [
+                        { id: 'q158', type: 'inverse', question: 'Leo gives half his cards to his brother, then dad gives him 2. He repeats this two more times. He now has 5. How many did he start with?', answer: 12,
+                            explanation: 'Work backwards: (5−2)×2=6, (6−2)×2=8, (8−2)×2=12' },
+                        { id: 'q159', type: 'inverse', question: 'On Saturday, Noah read 5 pages more than half the book. He has 10 pages left. How many pages in the book?', answer: 30,
+                            explanation: 'Let x = total. x − (x/2 + 5) = 10 → x/2 − 5 = 10 → x/2 = 15 → x = 30' },
+                        { id: 'q160', type: 'inverse', question: 'Lily buys a toy costing £4 less than half her money. She has £13 left. How much money did she have at first?', answer: 18,
+                            explanation: 'Let x = money. x − (x/2 − 4) = 13 → x/2 + 4 = 13 → x/2 = 9 → x = 18' },
+                        { id: 'q161', type: 'inverse', question: 'I think of a number, divide by 4, add 11, get 18. What was my number?', answer: 28,
+                            explanation: '(18 − 11) × 4 = 7 × 4 = 28' },
+                        { id: 'q162', type: 'inverse', question: 'Leo thinks of a number. Subtract 7, divide by 4, get 6. What was his number?', answer: 31,
+                            explanation: '(6 × 4) + 7 = 24 + 7 = 31' },
+                        { id: 'q163', type: 'inverse', question: 'Oliver thinks of a number. Add 4, multiply by 3, get 42. What was his number?', answer: 10,
+                            explanation: '(42 ÷ 3) − 4 = 14 − 4 = 10' },
+                        { id: 'q164', type: 'inverse', question: 'Isla thinks of a number. Multiply by 5, subtract 8, get 37. What was her number?', answer: 9,
+                            explanation: '(37 + 8) ÷ 5 = 45 ÷ 5 = 9' },
+                    ]
+                }, {
+                    id: '6-4',
+                    title: 'Challenge Inverses',
+                    questions: [
+                        { id: 'q165', type: 'inverse', question: 'Arthur gives half his stamps to his sister, drops 1. Repeats two more times. He has 3 left. How many stamps did he start with?', answer: 38,
+                            explanation: 'Backwards: (3+1)×2=8, (8+1)×2=18, (18+1)×2=38' },
+                        { id: 'q166', type: 'inverse', question: 'Sophie sells half her cupcakes at the fair, eats 2. Does the same on Sunday. She has 4 left. How many cupcakes did she bake?', answer: 28,
+                            explanation: 'Backwards: (4+2)×2=12, (12+2)×2=28' },
+                        { id: 'q167', type: 'inverse', question: 'Harry gives half his marbles to his friend, wins 3. Repeats in afternoon. He has 11 left. How many did he start with?', answer: 26,
+                            explanation: 'Backwards: (11−3)×2=16, (16−3)×2=26' },
+                    ]
+                }]
+            }];
+
+            // ============================================================
+            // STATE
+            // ============================================================
+
+            const state = {
+                currentLesson: 0,
+                currentSection: 0,
+                questionState: {},
+                wrongIds: [],
+                stats: {},
+            };
+
+            const TYPES = ['addition', 'subtraction', 'multiplication', 'division', 'mixed', 'fraction', 'time', 'comparison',
+                'inverse', 'algebra'
+            ];
+            TYPES.forEach(t => state.stats[t] = { correct: 0, total: 0, attempted: 0 });
+
+            // ============================================================
+            // HELPERS
+            // ============================================================
+
+            function getLesson(id) { return LESSONS.find(l => l.id === id); }
+
+            function getSection(lessonId, sectionId) {
+                const l = getLesson(lessonId);
+                if (!l) return null;
+                return l.sections.find(s => s.id === sectionId);
+            }
+
+            function getAllQuestions() {
+                const qs = [];
+                LESSONS.forEach(l => {
+                    l.sections.forEach(s => {
+                        s.questions.forEach(q => {
+                            qs.push({ ...q, lessonId: l.id, sectionId: s.id });
+                        });
+                    });
+                });
+                return qs;
+            }
+
+            function getQuestionsForSection(lessonId, sectionId) {
+                const s = getSection(lessonId, sectionId);
+                if (!s) return [];
+                return s.questions.map(q => ({ ...q, lessonId, sectionId }));
+            }
+
+            function getQuestionState(qId) {
+                if (!state.questionState[qId]) {
+                    state.questionState[qId] = { status: 'pending', attempts: 0, wrongCount: 0 };
+                }
+                return state.questionState[qId];
+            }
+
+            function isQuestionCorrect(qId) {
+                return state.questionState[qId] && state.questionState[qId].status === 'correct';
+            }
+
+            function isSectionComplete(lessonId, sectionId) {
+                const qs = getQuestionsForSection(lessonId, sectionId);
+                if (qs.length === 0) return false;
+                return qs.every(q => isQuestionCorrect(q.id));
+            }
+
+            function isLessonComplete(lessonId) {
+                const l = getLesson(lessonId);
+                if (!l) return false;
+                return l.sections.every(s => isSectionComplete(lessonId, s.id));
+            }
+
+            function getSectionStats(lessonId, sectionId) {
+                const qs = getQuestionsForSection(lessonId, sectionId);
+                let correct = 0,
+                    total = qs.length;
+                qs.forEach(q => {
+                    if (isQuestionCorrect(q.id)) correct++;
+                });
+                return { correct, total };
+            }
+
+            function getLessonStats(lessonId) {
+                const l = getLesson(lessonId);
+                if (!l) return { correct: 0, total: 0 };
+                let correct = 0,
+                    total = 0;
+                l.sections.forEach(s => {
+                    const st = getSectionStats(lessonId, s.id);
+                    correct += st.correct;
+                    total += st.total;
+                });
+                return { correct, total };
+            }
+
+            function getOverallStats() {
+                let correct = 0,
+                    total = 0;
+                LESSONS.forEach(l => {
+                    const st = getLessonStats(l.id);
+                    correct += st.correct;
+                    total += st.total;
+                });
+                return { correct, total };
+            }
+
+            function getTypeStats() {
+                const result = {};
+                TYPES.forEach(t => result[t] = { correct: 0, total: 0, attempted: 0 });
+                const allQ = getAllQuestions();
+                allQ.forEach(q => {
+                    const t = q.type || 'mixed';
+                    const st = getQuestionState(q.id);
+                    result[t].total++;
+                    if (st.status === 'correct' || st.status === 'wrong') {
+                        result[t].attempted++;
+                        if (st.status === 'correct') result[t].correct++;
+                    }
+                });
+                return result;
+            }
+
+            // ============================================================
+            // RENDER
+            // ============================================================
+
+            function render() {
+                renderLessonSelector();
+                renderNav();
+                renderSectionTabs();
+                renderQuestions();
+                renderReviewPanel();
+                renderControls();
+                renderStats();
+                updateProgress();
+            }
+
+            function renderLessonSelector() {
+                const sel = document.getElementById('lessonSelector');
+                if (!sel) return;
+                sel.innerHTML = '';
+                LESSONS.forEach((l, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = idx;
+                    const pct = getLessonStats(l.id);
+                    const total = pct.total || 1;
+                    const done = Math.round((pct.correct / total) * 100);
+                    opt.textContent = `Lesson ${l.id}: ${l.title} (${done}%)`;
+                    if (idx === state.currentLesson) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            }
+
+            function renderNav() {
+                const container = document.getElementById('lessonNav');
+                if (!container) return;
+                container.innerHTML = '';
+                LESSONS.forEach((l, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-btn';
+                    if (idx === state.currentLesson) btn.classList.add('active');
+                    const complete = isLessonComplete(l.id);
+                    if (complete) btn.classList.add('done');
+                    if (idx > 0) {
+                        const prev = LESSONS[idx - 1];
+                        if (!isLessonComplete(prev.id)) {
+                            btn.classList.add('locked');
+                        }
+                    }
+                    btn.textContent = `Lesson ${l.id}`;
+                    btn.dataset.idx = idx;
+                    btn.addEventListener('click', () => {
+                        if (btn.classList.contains('locked')) return;
+                        goToLesson(idx);
+                    });
+                    container.appendChild(btn);
+                });
+            }
+
+            function goToLesson(idx) {
+                state.currentLesson = idx;
+                const lObj = LESSONS[idx];
+                let found = false;
+                for (let i = 0; i < lObj.sections.length; i++) {
+                    if (!isSectionComplete(lObj.id, lObj.sections[i].id)) {
+                        state.currentSection = i;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found && lObj.sections.length > 0) {
+                    state.currentSection = 0;
+                }
+                state.wrongIds = [];
+                render();
+            }
+
+            function renderSectionTabs() {
+                const container = document.getElementById('sectionTabs');
+                const l = LESSONS[state.currentLesson];
+                if (!l) { container.innerHTML = ''; return; }
+                container.innerHTML = '';
+                l.sections.forEach((s, idx) => {
+                    const tab = document.createElement('button');
+                    tab.className = 'section-tab';
+                    if (idx === state.currentSection) tab.classList.add('active');
+                    const complete = isSectionComplete(l.id, s.id);
+                    if (complete) tab.classList.add('done');
+                    tab.textContent = s.title.replace(/&amp;/g, '&');
+                    tab.dataset.idx = idx;
+                    tab.addEventListener('click', () => {
+                        state.currentSection = idx;
+                        state.wrongIds = [];
+                        render();
+                    });
+                    container.appendChild(tab);
+                });
+            }
+
+            function renderQuestions() {
+                const container = document.getElementById('questionsContainer');
+                const l = LESSONS[state.currentLesson];
+                if (!l) { container.innerHTML = '<p>No questions found.</p>'; return; }
+                const s = l.sections[state.currentSection];
+                if (!s) { container.innerHTML = '<p>No section found.</p>'; return; }
+
+                const qs = s.questions;
+                if (qs.length === 0) {
+                    container.innerHTML = '<p>No questions in this section.</p>';
+                    return;
+                }
+
+                document.getElementById('lessonTitle').textContent = `Lesson ${l.id}: ${l.title}`;
+                document.getElementById('sectionTitle').innerHTML =
+                    `${s.title} <span class="count" id="sectionCount">(${qs.length} questions)</span>`;
+
+                let html = '';
+                qs.forEach((q, idx) => {
+                    const st = getQuestionState(q.id);
+                    const isCorrect = st.status === 'correct';
+                    const isWrong = st.status === 'wrong';
+                    const cardClass = isCorrect ? 'correct' : (isWrong ? 'wrong' : '');
+                    const disabled = isCorrect ? 'disabled' : '';
+                    const value = st.userAnswer !== undefined ? st.userAnswer : '';
+
+                    html += `
+                        <div class="question-card ${cardClass}" id="qcard-${q.id}">
+                            <div class="q-label">Q${idx+1} · ${q.type || 'math'}</div>
+                            <div class="q-text">${q.question}</div>
+                            <div class="input-row">
+                                <input type="text" id="input-${q.id}" value="${value}" ${disabled} placeholder="Answer" autocomplete="off">
+                                <span class="status-badge ${isCorrect ? 'correct' : (isWrong ? 'wrong' : '')}">
+                                    ${isCorrect ? '✅ Correct' : (isWrong ? '❌ Wrong' : '')}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+
+                const firstInput = container.querySelector('input:not([disabled])');
+                if (firstInput) setTimeout(() => firstInput.focus(), 100);
+            }
+
+            function renderReviewPanel() {
+                const panel = document.getElementById('reviewPanel');
+                const l = LESSONS[state.currentLesson];
+                if (!l) { panel.style.display = 'none'; return; }
+                const s = l.sections[state.currentSection];
+                if (!s) { panel.style.display = 'none'; return; }
+
+                const wrongQs = s.questions.filter(q => state.wrongIds.includes(q.id));
+                if (wrongQs.length === 0) {
+                    panel.style.display = 'none';
+                    return;
+                }
+
+                panel.style.display = 'block';
+                let html = `<h3>📖 Review: ${wrongQs.length} question(s) to correct</h3>`;
+                wrongQs.forEach(q => {
+                    const st = getQuestionState(q.id);
+                    const userAnswer = st.userAnswer || '(no answer)';
+                    html += `
+                        <div class="review-item">
+                            <div class="q">${q.question}</div>
+                            <div style="margin-top:4px;color:#e17055;">Your answer: <strong>${userAnswer}</strong></div>
+                            <div class="explanation"><strong>💡 Explanation:</strong> ${q.explanation}</div>
+                        </div>
+                    `;
+                });
+                html += `<p style="margin-top:8px;">👉 Click the <strong>"Retry Wrong"</strong> button below to answer these questions again.</p>`;
+                panel.innerHTML = html;
+            }
+
+            function renderControls() {
+                const l = LESSONS[state.currentLesson];
+                if (!l) return;
+                const s = l.sections[state.currentSection];
+                if (!s) return;
+                const stats = getSectionStats(l.id, s.id);
+                const total = s.questions.length;
+                const correct = stats.correct;
+                document.getElementById('sectionProgress').textContent = `${correct} / ${total} correct`;
+
+                const checkBtn = document.getElementById('checkBtn');
+                const allDone = isSectionComplete(l.id, s.id);
+
+                if (allDone) {
+                    checkBtn.textContent = '✅ Section Complete!';
+                    checkBtn.className = 'btn-primary btn-success';
+                    checkBtn.disabled = true;
+                    return;
+                }
+
+                if (state.wrongIds.length > 0) {
+                    checkBtn.textContent = '🔄 Retry Wrong Questions';
+                    checkBtn.className = 'btn-primary btn-warning';
+                    checkBtn.disabled = false;
+                    checkBtn.onclick = retryWrong;
+                    return;
+                }
+
+                checkBtn.textContent = '✅ Check Answers';
+                checkBtn.className = 'btn-primary';
+                checkBtn.disabled = false;
+                checkBtn.onclick = checkAnswers;
+            }
+
+            function renderStats() {
+                const panel = document.getElementById('statsPanel');
+                const grid = document.getElementById('statsGrid');
+                const msg = document.getElementById('statsMessage');
+                const typeStats = getTypeStats();
+
+                let anyAttempt = false;
+                Object.keys(state.questionState).forEach(qId => {
+                    if (state.questionState[qId].status !== 'pending') anyAttempt = true;
+                });
+                if (!anyAttempt) {
+                    panel.classList.remove('open');
+                    return;
+                }
+
+                panel.classList.add('open');
+                grid.innerHTML = '';
+                const attemptedTypes = TYPES.filter(t => typeStats[t].attempted > 0);
+                if (attemptedTypes.length === 0) {
+                    msg.textContent = 'Start answering questions to see your strengths!';
+                    grid.innerHTML = '';
+                    return;
+                }
+                msg.textContent = '';
+
+                attemptedTypes.sort((a, b) => {
+                    const pa = typeStats[a].correct / typeStats[a].attempted;
+                    const pb = typeStats[b].correct / typeStats[b].attempted;
+                    return pa - pb;
+                });
+
+                attemptedTypes.forEach(t => {
+                    const st = typeStats[t];
+                    const pct = st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                    const label = t.charAt(0).toUpperCase() + t.slice(1);
+                    let grade = 'weak';
+                    let gradeLabel = '⚠️ Needs Practice';
+                    if (pct >= 80) { grade = 'good';
+                        gradeLabel = '🌟 Strength'; } else if (pct >= 50) { grade = 'ok';
+                        gradeLabel = '📘 Developing'; }
+                    const div = document.createElement('div');
+                    div.className = 'stat-item';
+                    div.innerHTML = `
+                        <div class="stat-label">${label}</div>
+                        <div class="stat-bar"><div class="fill" style="width:${pct}%;background:${pct>=80?'#00b894':pct>=50?'#fdcb6e':'#ff6b6b'}"></div></div>
+                        <div class="stat-value ${grade}">${pct}% · ${st.correct}/${st.attempted} attempted ${gradeLabel}</div>
+                    `;
+                    grid.appendChild(div);
+                });
+
+                const overall = getOverallStats();
+                const overallPct = overall.total > 0 ? Math.round((overall.correct / overall.total) * 100) : 0;
+                const overallDiv = document.createElement('div');
+                overallDiv.className = 'stat-item';
+                overallDiv.style.gridColumn = '1 / -1';
+                overallDiv.style.background = '#eef6ff';
+                overallDiv.innerHTML = `
+                    <div class="stat-label">📈 Overall Progress</div>
+                    <div class="stat-bar"><div class="fill" style="width:${overallPct}%;background:${overallPct>=80?'#00b894':overallPct>=50?'#fdcb6e':'#ff6b6b'}"></div></div>
+                    <div class="stat-value" style="font-size:18px;color:#1a2a4a;">${overallPct}% · ${overall.correct}/${overall.total} questions correct</div>
+                `;
+                grid.appendChild(overallDiv);
+            }
+
+            function updateProgress() {
+                const overall = getOverallStats();
+                const totalQ = overall.total;
+                const pct = totalQ > 0 ? Math.round((overall.correct / totalQ) * 100) : 0;
+                document.getElementById('totalProgress').textContent = pct;
+            }
+
+            // ============================================================
+            // CHECK ANSWERS
+            // ============================================================
+
+            function checkAnswers() {
+                const l = LESSONS[state.currentLesson];
+                if (!l) return;
+                const s = l.sections[state.currentSection];
+                if (!s) return;
+
+                let wrongIds = [];
+                let anyPending = false;
+
+                s.questions.forEach(q => {
+                    const st = getQuestionState(q.id);
+                    if (st.status === 'correct') return;
+
+                    const input = document.getElementById(`input-${q.id}`);
+                    if (!input) return;
+                    const val = input.value.trim();
+                    if (val === '') {
+                        anyPending = true;
+                        st.status = 'pending';
+                        return;
+                    }
+
+                    let userAns = val;
+                    let correctAns = q.answer;
+                    let isCorrect = false;
+
+                    if (typeof correctAns === 'string') {
+                        isCorrect = userAns.toLowerCase() === correctAns.toLowerCase();
+                    } else if (typeof correctAns === 'number') {
+                        const num = parseFloat(userAns);
+                        isCorrect = !isNaN(num) && num === correctAns;
+                    } else {
+                        isCorrect = userAns == correctAns;
+                    }
+
+                    if (isCorrect) {
+                        st.status = 'correct';
+                        st.userAnswer = userAns;
+                    } else {
+                        st.status = 'wrong';
+                        st.userAnswer = userAns;
+                        st.wrongCount = (st.wrongCount || 0) + 1;
+                        wrongIds.push(q.id);
+                    }
+                });
+
+                if (anyPending) {
+                    alert('Please answer all questions before checking.');
+                    return;
+                }
+
+                recalcStats();
+
+                if (wrongIds.length === 0) {
+                    showCelebration();
+                    state.wrongIds = [];
+                    render();
+                    return;
+                }
+
+                state.wrongIds = wrongIds;
+                render();
+            }
+
+            // ============================================================
+            // RETRY WRONG
+            // ============================================================
+
+            function retryWrong() {
+                if (state.wrongIds.length === 0) return;
+
+                state.wrongIds.forEach(qId => {
+                    const st = getQuestionState(qId);
+                    st.status = 'pending';
+                    st.userAnswer = undefined;
+                });
+
+                state.wrongIds = [];
+                recalcStats();
+                render();
+                const firstInput = document.querySelector('#questionsContainer input:not([disabled])');
+                if (firstInput) setTimeout(() => firstInput.focus(), 100);
+            }
+
+            // ============================================================
+            // MISC
+            // ============================================================
+
+            function recalcStats() {
+                TYPES.forEach(t => state.stats[t] = { correct: 0, total: 0, attempted: 0 });
+                const allQ = getAllQuestions();
+                allQ.forEach(q => {
+                    const t = q.type || 'mixed';
+                    const st = getQuestionState(q.id);
+                    state.stats[t].total++;
+                    if (st.status === 'correct' || st.status === 'wrong') {
+                        state.stats[t].attempted++;
+                        if (st.status === 'correct') state.stats[t].correct++;
+                    }
+                });
+            }
+
+            function showCelebration() {
+                const emojis = ['🎉', '🌟', '⭐', '🏆', '👏', '🎊', '✨', '💪'];
+                for (let i = 0; i < 20; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'confetti';
+                    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    el.style.left = Math.random() * 90 + 5 + '%';
+                    el.style.fontSize = (20 + Math.random() * 30) + 'px';
+                    el.style.animationDuration = (2 + Math.random() * 3) + 's';
+                    el.style.animationDelay = Math.random() * 1.5 + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 5000);
+                }
+            }
+
+            function resetSection() {
+                const l = LESSONS[state.currentLesson];
+                if (!l) return;
+                const s = l.sections[state.currentSection];
+                if (!s) return;
+                if (!confirm(`Reset all answers in "${s.title}"? This will clear your progress for this section.`)) return;
+
+                s.questions.forEach(q => {
+                    const st = getQuestionState(q.id);
+                    st.status = 'pending';
+                    st.userAnswer = undefined;
+                    st.wrongCount = 0;
+                });
+                state.wrongIds = [];
+                recalcStats();
+                render();
+            }
+
+            // ============================================================
+            // EVENT LISTENERS
+            // ============================================================
+
+            document.getElementById('resetSectionBtn').addEventListener('click', resetSection);
+
+            document.getElementById('statsToggle').addEventListener('click', () => {
+                const panel = document.getElementById('statsPanel');
+                panel.classList.toggle('open');
+                if (panel.classList.contains('open')) renderStats();
+            });
+
+            document.getElementById('lessonSelector').addEventListener('change', (e) => {
+                const idx = parseInt(e.target.value);
+                goToLesson(idx);
+            });
+
+            // Keyboard shortcut: Enter on last input triggers check/retry
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                    const inputs = document.querySelectorAll('#questionsContainer input:not([disabled])');
+                    const idx = Array.from(inputs).indexOf(e.target);
+                    if (idx === inputs.length - 1) {
+                        e.preventDefault();
+                        if (state.wrongIds.length > 0) {
+                            retryWrong();
+                        } else {
+                            checkAnswers();
+                        }
+                    } else if (idx >= 0 && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                }
+            });
+
+            // ============================================================
+            // INIT
+            // ============================================================
+
+            render();
+            console.log('🌟 Think Academy Summer Camp loaded!');
+            console.log(`📚 ${LESSONS.length} lessons, ${getAllQuestions().length} questions total.`);
+
+        }); // end DOMContentLoaded
+    </script>
+</body>
+</html>
